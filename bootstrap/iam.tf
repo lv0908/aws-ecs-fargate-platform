@@ -121,6 +121,14 @@ data "aws_iam_policy_document" "read" {
     ]
   }
 
+  # The environment reads the ECR repository with a data source, which also
+  # lists its tags.
+  statement {
+    sid       = "ReadProjectRepositoryTags"
+    actions   = ["ecr:ListTagsForResource"]
+    resources = [module.ecr.repository_arn]
+  }
+
   statement {
     sid       = "ListStateBucket"
     actions   = ["s3:ListBucket"]
