@@ -15,6 +15,13 @@ COPY site/ /usr/share/nginx/html/
 RUN echo "${APP_VERSION}" > /usr/share/nginx/html/version.txt \
  && chmod -R a+rX /usr/share/nginx/html /etc/nginx
 
+# On Fargate the task mounts an empty volume at /tmp (the only writable path, as the
+# root filesystem is read-only). ECS makes that volume root-owned with mode 0755
+# unless the image declares it as a VOLUME, in which case it copies the image's
+# /tmp with its owner and permissions. Without this, nginx can't write its pid file.
+RUN chown nginx:nginx /tmp && chmod 1777 /tmp
+VOLUME ["/tmp"]
+
 # Alpine's nginx package creates the nginx user.
 USER nginx
 
