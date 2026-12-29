@@ -5,7 +5,7 @@
 #   then open http://localhost:3000 (admin / admin, you'll be asked to change it)
 services:
   grafana:
-    image: grafana/grafana-oss:latest
+    image: grafana/grafana-oss:13.0.2
     ports:
       - "127.0.0.1:3000:3000"
     environment:

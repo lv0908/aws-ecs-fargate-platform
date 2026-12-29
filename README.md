@@ -44,6 +44,25 @@ flowchart LR
     tf --> aws
 ```
 
+## Screenshots from a real deploy
+
+Taken from a deploy of this repository to a personal AWS account in eu-west-1 in
+December 2026. The stack was destroyed afterwards, so the address in them no longer works.
+
+The pipeline run that built the image, scanned it and applied Terraform:
+
+![GitHub Actions run with every job passing](docs/images/ci-run.png)
+
+The site served by nginx on Fargate, behind the load balancer, and its health check:
+
+![The demo page in a browser](docs/images/live-site.png)
+
+![The /health endpoint returning ok](docs/images/health.png)
+
+The CloudWatch dashboard from `modules/monitoring`, with all six alarms OK:
+
+![CloudWatch dashboard with ECS, load balancer and alarm widgets](docs/images/dashboard.png)
+
 ## What each part shows
 
 | Part | Where | What it shows |
@@ -62,6 +81,7 @@ flowchart LR
 | Autoscaling | `modules/ecs-service` | Target tracking on CPU and memory |
 | Monitoring | `modules/monitoring` | Alarms for CPU, memory, no healthy tasks, 5xx errors and p95 latency, an SNS topic for notifications, and a CloudWatch dashboard |
 | Grafana | `grafana/`, `docs/grafana.md` | Optional Grafana dashboard that reads the same CloudWatch metrics |
+| Post-deploy audit | `ci.yml` | After each apply, [ecs-health-checker](https://github.com/lv0908/ecs-health-checker) scans the running service read-only and adds its report to the run summary. It never fails the pipeline |
 | Network logs | `modules/network`, `modules/alb` | VPC flow logs and ALB access logs, both with retention limits |
 
 ## Repository layout
@@ -190,6 +210,7 @@ becoming healthy.
 | Push image to ECR | no | yes |
 | `terraform plan` | yes, plan role, shown in the run summary | yes |
 | `terraform apply` | no | yes, apply role |
+| [ecs-health-checker](https://github.com/lv0908/ecs-health-checker) audit, report only | no | yes, after the apply |
 
 Until the repository variables are set, the AWS steps are skipped and only the checks,
 the build and the scan run. Pull requests from forks get no AWS credentials, because GitHub doesn't give fork runs
@@ -226,9 +247,8 @@ Check the [AWS Pricing Calculator](https://calculator.aws/) for current prices.
 | **Total, default settings** | **about 40** |
 | NAT gateway, if `enable_nat_gateway = true` | add about 35, plus data |
 
-That is about 1.30 USD a day. Deploy, test, take screenshots for this README, and destroy
-it the same day: the code and README are what matter for review, so it doesn't need to
-stay running. `use_fargate_spot = true` cuts the Fargate part by about 70%.
+That is about 1.30 USD a day, so for a demo it makes sense to deploy, test and destroy it
+the same day. `use_fargate_spot = true` cuts the Fargate part by about 70%.
 
 ## Destroy
 

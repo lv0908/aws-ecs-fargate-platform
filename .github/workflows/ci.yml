@@ -229,3 +229,24 @@ jobs:
         run: |
           url=$(terraform -chdir="$TF_DIR" output -raw app_url)
           echo "App: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # Read-only audit of the deployed service with ecs-health-checker
+      # (https://github.com/lv0908/ecs-health-checker), pinned to a commit.
+      # The report goes in the run summary. It never fails the pipeline.
+      - name: Audit the service with ecs-health-checker
+        continue-on-error: true
+        env:
+          CHECKER_REF: 26849526b6e582776ee645525b1f6b50cea39382
+        run: |
+          python3 -m venv /tmp/ecs-health-checker
+          /tmp/ecs-health-checker/bin/pip install --quiet "git+https://github.com/lv0908/ecs-health-checker@${CHECKER_REF}"
+          cluster=$(terraform -chdir="$TF_DIR" output -raw cluster_name)
+          /tmp/ecs-health-checker/bin/ecs-health-checker \
+            --region "$AWS_REGION" \
+            --cluster "$cluster" \
+            --output markdown \
+            --output-file health-report.md
+          {
+            echo "## ecs-health-checker"
+            cat health-report.md
+          } >> "$GITHUB_STEP_SUMMARY"

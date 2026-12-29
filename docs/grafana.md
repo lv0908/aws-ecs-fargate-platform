@@ -38,7 +38,7 @@ docker compose up
 
 The credentials need only CloudWatch read access (`cloudwatch:GetMetricData`,
 `cloudwatch:ListMetrics`, `cloudwatch:DescribeAlarms` and `logs:*` read calls if you add log panels).
-The image tag is `latest` to keep the example simple. Pin a version you have tested.
+The image is pinned to Grafana 13.0.2. Change the tag in `grafana/docker-compose.yml` to move to a newer version.
 
 ## Option 2: Amazon Managed Grafana
 
