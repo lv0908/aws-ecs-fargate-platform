@@ -57,7 +57,7 @@ flowchart LR
 | Image scan | `ci.yml`, Trivy | The build fails on HIGH or CRITICAL vulnerabilities that have a fix |
 | Code scan | `.checkov.yaml`, Checkov | Scans Terraform, the Dockerfile and the workflows. Every exception has a written reason next to the resource |
 | Tests | `**/tests/*.tftest.hcl` | `terraform test` with a mocked AWS provider, so it runs in CI with no AWS account |
-| Container hardening | `app/`, `modules/ecs-service` | Non-root nginx, read-only root filesystem, health checks in the image and the task definition |
+| Container hardening | `app/`, `modules/ecs-service` | Alpine with patched packages on every build, non-root nginx, read-only root filesystem, health checks in the image and the task definition |
 | Safe deploys | `modules/ecs-service` | Rolling deploy, the ECS deployment circuit breaker rolls back failed releases, and the apply waits until the service is stable |
 | Autoscaling | `modules/ecs-service` | Target tracking on CPU and memory |
 | Monitoring | `modules/monitoring` | Alarms for CPU, memory, no healthy tasks, 5xx errors and p95 latency, an SNS topic for notifications, and a CloudWatch dashboard |
