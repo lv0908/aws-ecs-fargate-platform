@@ -1,0 +1,19 @@
+# Local Grafana that reads the demo's CloudWatch metrics.
+# It uses your AWS profile from ~/.aws (read-only mount), so no keys go into this file.
+#
+#   AWS_PROFILE=my-sandbox docker compose up
+#   then open http://localhost:3000 (admin / admin, you'll be asked to change it)
+services:
+  grafana:
+    image: grafana/grafana-oss:latest
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+      AWS_SDK_LOAD_CONFIG: "true"
+      AWS_REGION: ${AWS_REGION:-eu-west-1}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ${HOME}/.aws:/usr/share/grafana/.aws:ro
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro

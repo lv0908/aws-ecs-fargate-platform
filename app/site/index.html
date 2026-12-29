@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECS Fargate platform demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>ECS Fargate platform demo</h1>
+    <p>This page is served by nginx in a container on AWS ECS Fargate, behind an Application Load Balancer.</p>
+    <p>The infrastructure is built with Terraform and deployed by GitHub Actions.</p>
+    <ul>
+      <li><a href="/health">/health</a> is used by the load balancer health check.</li>
+      <li><a href="/version">/version</a> shows the image version that is running.</li>
+    </ul>
+  </main>
+</body>
+</html>

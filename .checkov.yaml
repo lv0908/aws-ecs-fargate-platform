@@ -1,0 +1,15 @@
+# Checkov settings. Run from the repository root: checkov --config-file .checkov.yaml
+#
+# Checkov's free version doesn't give severities, so the pipeline fails on
+# every failed check. Exceptions are kept next to the resource they apply to,
+# as "#checkov:skip=<id>:<reason>" comments, so each one has a written reason.
+directory:
+  - .
+framework:
+  - terraform
+  - dockerfile
+  - github_actions
+download-external-modules: false
+skip-download: true
+quiet: true
+compact: true
