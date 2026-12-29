@@ -27,6 +27,18 @@ variable "github_repo" {
   default     = "aws-ecs-fargate-platform"
 }
 
+variable "github_owner_id" {
+  description = "Numeric ID of the GitHub owner, used in the OIDC subject of repositories created after 15 July 2026. Find it with: gh api repos/OWNER/REPO --jq .owner.id. Set to null for older repositories."
+  type        = number
+  default     = 106333770
+}
+
+variable "github_repo_id" {
+  description = "Numeric ID of the GitHub repository, used in the OIDC subject of repositories created after 15 July 2026. Find it with: gh api repos/OWNER/REPO --jq .id. Set to null for older repositories."
+  type        = number
+  default     = 1516234778
+}
+
 variable "create_oidc_provider" {
   description = "Create the GitHub OIDC provider. Set to false if the account already has one for token.actions.githubusercontent.com."
   type        = bool

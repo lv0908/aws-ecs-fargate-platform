@@ -3,7 +3,13 @@ data "aws_caller_identity" "current" {}
 locals {
   account_id   = data.aws_caller_identity.current.account_id
   state_bucket = "${var.project}-tfstate-${local.account_id}"
-  repo_path    = "${var.github_owner}/${var.github_repo}"
+  # GitHub's OIDC subject has the form "repo:OWNER@OWNER_ID/REPO@REPO_ID:..." for
+  # repositories created after 15 July 2026, and "repo:OWNER/REPO:..." for older ones.
+  # The numeric IDs stop a new repository with a reused name from assuming the roles.
+  repo_path = (var.github_owner_id != null && var.github_repo_id != null
+    ? "${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
+    : "${var.github_owner}/${var.github_repo}"
+  )
 }
 
 # Terraform state bucket

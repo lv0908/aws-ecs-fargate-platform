@@ -133,6 +133,17 @@ This creates the state bucket, the ECR repository, the GitHub OIDC provider and 
 IAM roles. If the account already has a GitHub OIDC provider, add
 `-var "create_oidc_provider=false"`.
 
+The roles trust only this repository's `main` branch and pull requests. For
+repositories created after 15 July 2026, GitHub puts the numeric owner and repository
+IDs in the OIDC subject (`repo:OWNER@OWNER_ID/REPO@REPO_ID:...`), so a new repository
+that reuses the name can't assume the roles. Set `github_owner_id` and `github_repo_id`
+for your own fork (`gh api repos/OWNER/REPO --jq '{id, owner_id: .owner.id}'`), or set
+both to `null` for a repository that still uses the older `repo:OWNER/REPO:...` subject.
+
+In a new AWS account the first apply can fail on the ECR repository with a KMS
+"key does not exist" error. AWS creates the `aws/ecr` managed key on first use and it
+takes a moment to be ready, so run `terraform apply` again.
+
 Bootstrap keeps its state on your machine (`bootstrap/terraform.tfstate`, which is
 ignored by git). Keep that file until you destroy the bootstrap stack.
 
