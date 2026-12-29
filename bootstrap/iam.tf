@@ -218,6 +218,20 @@ data "aws_iam_policy_document" "apply" {
     ]
   }
 
+  # Target tracking scaling policies create and delete their own alarms, named
+  # "TargetTracking-service/<cluster>/<service>-...". Application Auto Scaling
+  # checks that the caller may manage those alarms, so the apply role needs this.
+  statement {
+    sid = "TargetTrackingAlarms"
+    actions = [
+      "cloudwatch:PutMetricAlarm",
+      "cloudwatch:DeleteAlarms",
+    ]
+    resources = [
+      "arn:aws:cloudwatch:${local.region}:${local.account}:alarm:TargetTracking-service/${local.prefix}-*",
+    ]
+  }
+
   statement {
     sid       = "ProjectTopics"
     actions   = ["sns:*"]
