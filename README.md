@@ -180,7 +180,8 @@ becoming healthy.
 | `terraform plan` | yes, plan role, shown in the run summary | yes |
 | `terraform apply` | no | yes, apply role |
 
-Pull requests from forks get no AWS credentials, because GitHub doesn't give fork runs
+Until the repository variables are set, the AWS steps are skipped and only the checks,
+the build and the scan run. Pull requests from forks get no AWS credentials, because GitHub doesn't give fork runs
 an OIDC token.
 
 ## Run Terraform locally
